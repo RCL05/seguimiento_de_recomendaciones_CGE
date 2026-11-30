@@ -1,6 +1,7 @@
 import type { ApiEnvelope, ApiMeta, ApiResult, LoginResponse, Role, Session } from "../models";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+// Sin espacios ni barras finales (PR #24): las rutas ya empiezan con "/api/v1".
+const API_BASE = (import.meta.env.VITE_API_BASE ?? "").trim().replace(/\/+$/, "");
 const SESSION_KEY = "sitra.session";
 const ROLES: readonly Role[] = ["DTI", "UAI", "EJECUTOR", "RECTORADO", "CGE_AUDITOR"];
 
