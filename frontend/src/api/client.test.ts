@@ -65,6 +65,7 @@ describe("configuración del cliente HTTP", () => {
       email: "uai@example.test",
       display_name: "Auditor de prueba",
       role: "UAI",
+      unit_id: "UAI",
     });
     const payload = {
       report_id: "informe-1",
@@ -109,6 +110,7 @@ describe("configuración del cliente HTTP", () => {
       email: "uai@example.test",
       display_name: "Auditor de prueba",
       role: "UAI",
+      unit_id: "UAI",
     });
     const expired = vi.fn();
     window.addEventListener("sitra:session-expired", expired, { once: true });
