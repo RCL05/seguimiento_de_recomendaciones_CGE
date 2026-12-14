@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prototipo · Consulta de recomendaciones · SITRA-CGE UNL</title>
+    <!-- El prototipo usa los mismos tokens y clases que la aplicación (design.md §4 y §5). -->
+    <link rel="stylesheet" href="../../frontend/src/styles.css" />
+    <style>
+      .proto-bar {
+        align-items: center;
+        background: var(--warning-50);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+      }
+      .proto-bar strong { color: var(--warning-800); }
+      .proto-bar label { align-items: center; display: flex; gap: var(--space-2); }
+      [hidden] { display: none !important; }
+      a.button { display: inline-flex; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="proto-bar" role="region" aria-label="Controles del prototipo">
+      <strong>Prototipo</strong>
+      <label>
+        Estado del listado
+        <select id="estado">
+          <option value="datos">Con datos (200)</option>
+          <option value="carga">Cargando</option>
+          <option value="vacio">Vacío (200 sin datos)</option>
+          <option value="error">Error temporal (5xx)</option>
+          <option value="prohibido">No autorizado (403)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-text"><strong>SITRA-CGE</strong><small>Seguimiento de recomendaciones</small></span>
+        </div>
+        <nav class="nav" aria-label="Secciones">
+          <a class="nav-link" href="#">Dashboard de KPIs</a>
+          <a class="nav-link" href="#" aria-current="page">Consulta de recomendaciones</a>
+          <a class="nav-link" href="#">Revisión de evidencias</a>
+        </nav>
+        <div class="user-card">
+          <div><strong>Usuario UAI</strong><br /><small>Auditoría Interna (UAI)</small></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Consulta</p>
+            <h1>Recomendaciones</h1>
+            <p>Estado de cumplimiento de las recomendaciones de la CGE.</p>
+          </div>
+        </header>
+
+        <!-- Vista 1: listado -->
+        <section id="vista-listado" class="card" aria-labelledby="resultados-titulo">
+          <div class="card-header"><h2 id="resultados-titulo">Resultados</h2></div>
+          <form class="filters" aria-label="Filtros de recomendaciones" onsubmit="return false">
+            <label>Estado
+              <select><option>Todos</option><option>En proceso</option><option>Cumplida</option></select>
+            </label>
+            <label>Prioridad
+              <select><option>Todas</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+            </label>
+            <label>Unidad <input placeholder="Ej. DEP-A" /></label>
+            <label>Plazo
+              <select><option>Todos</option><option>Solo vencidas</option><option>Dentro de plazo</option></select>
+            </label>
+            <div class="actions">
+              <button type="submit">Buscar</button>
+              <button type="button" class="button">Limpiar</button>
+            </div>
+          </form>
+
+          <div data-estado="carga" hidden>
+            <p class="async-state loading" role="status"><span class="spinner" aria-hidden="true"></span>Consultando recomendaciones...</p>
+          </div>
+
+          <div data-estado="vacio" hidden>
+            <div class="empty-state" role="status">
+              <strong>No hay recomendaciones que coincidan con los filtros</strong>
+              <p>Cambie o limpie los filtros para ampliar la búsqueda.</p>
+            </div>
+          </div>
+
+          <div data-estado="error" hidden>
+            <div class="async-state error">
+              <p class="notice error" role="alert"><span><strong>El servidor no está disponible.</strong> Intente de nuevo en unos momentos.</span></p>
+              <button type="button">Reintentar</button>
+            </div>
+          </div>
+
+          <div data-estado="prohibido" hidden>
+            <p class="notice error" role="alert"><span><strong>Acceso no autorizado.</strong> Su rol no tiene permiso para consultar las recomendaciones.</span></p>
+          </div>
+
+          <div data-estado="datos">
+            <div class="table-wrap data-table">
+              <table>
+                <caption class="visually-hidden">Recomendaciones de la CGE</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Número</th><th scope="col">Descripción</th><th scope="col">Unidad</th>
+                    <th scope="col">Vence</th><th scope="col">Estado</th><th scope="col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="nowrap cell-title" data-label="Número">R-01</td>
+                    <td data-label="Descripción">Actualizar el reglamento interno de administración de bienes.</td>
+                    <td class="nowrap" data-label="Unidad">DEP-A</td>
+                    <td class="nowrap" data-label="Vence">10/02/2027</td>
+                    <td data-label="Estado"><span class="badge-row"><span class="badge state-en_proceso">En proceso</span><span class="badge priority-alta">Prioridad alta</span></span></td>
+                    <td data-label="Acción"><a class="button" href="#detalle">Ver detalle</a></td>
+                  </tr>
+                  <tr>
+                    <td class="nowrap cell-title" data-label="Número">R-02</td>
+                    <td data-label="Descripción">Implementar un registro digital de custodios de bienes.</td>
+                    <td class="nowrap" data-label="Unidad">DEP-A</td>
+                    <td class="nowrap" data-label="Vence">20/12/2026</td>
+                    <td data-label="Estado"><span class="badge-row"><span class="badge state-en_validacion">En validación</span><span class="badge overdue">Vencida</span></span></td>
+                    <td data-label="Acción"><a class="button" href="#detalle">Ver detalle</a></td>
+                  </tr>
+                  <tr>
+                    <td class="nowrap cell-title" data-label="Número">R-03</td>
+                    <td data-label="Descripción">Conciliar los saldos contables de existencias.</td>
+                    <td class="nowrap" data-label="Unidad">DEP-B</td>
+                    <td class="nowrap" data-label="Vence">15/03/2027</td>
+                    <td data-label="Estado"><span class="badge-row"><span class="badge state-cumplida">Cumplida</span><span class="badge priority-media">Prioridad media</span></span></td>
+                    <td data-label="Acción"><a class="button" href="#detalle">Ver detalle</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav class="pagination" aria-label="Paginación">
+              <p class="muted">Página 1 de 2 · 28 resultados</p>
+              <div class="actions">
+                <button type="button" class="button" disabled>Anterior</button>
+                <button type="button" class="button">Siguiente</button>
+              </div>
+            </nav>
+          </div>
+        </section>
+
+        <!-- Vista 2: detalle -->
+        <section id="vista-detalle" class="card stack" aria-labelledby="detalle-titulo" hidden>
+          <div class="detail-header">
+            <h2 id="detalle-titulo" tabindex="-1">Recomendación R-01</h2>
+            <a class="button" href="#listado">← Volver al listado</a>
+          </div>
+          <p>Actualizar el reglamento interno de administración de bienes.</p>
+          <span class="badge-row"><span class="badge state-en_proceso">En proceso</span><span class="badge priority-alta">Prioridad alta</span></span>
+          <dl class="detail-meta">
+            <div><dt>Unidad responsable</dt><dd>DEP-A</dd></div>
+            <div><dt>Plazo legal</dt><dd>90 días</dd></div>
+            <div><dt>Vence</dt><dd>10/02/2027</dd></div>
+            <div><dt>Vencimiento registrado</dt><dd>—</dd></div>
+          </dl>
+          <h3>Evidencias</h3>
+          <ul class="evidence-list">
+            <li>
+              <div><strong>avance-reglamento.pdf</strong><span class="cell-sub">Borrador · cargada el 05/11/2026 10:20</span></div>
+              <span class="badge danger">Anulada</span>
+            </li>
+            <li>
+              <div><strong>reglamento-firmado.pdf</strong><span class="cell-sub">Final · cargada el 12/11/2026 09:05</span></div>
+              <span class="badge neutral">Pendiente de dictamen</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const estado = document.getElementById("estado");
+      function mostrarEstado() {
+        document.querySelectorAll("[data-estado]").forEach((el) => {
+          el.hidden = el.dataset.estado !== estado.value;
+        });
+      }
+      function mostrarVista() {
+        const detalle = location.hash === "#detalle";
+        document.getElementById("vista-listado").hidden = detalle;
+        document.getElementById("vista-detalle").hidden = !detalle;
+        if (detalle) document.getElementById("detalle-titulo").focus();
+      }
+      estado.addEventListener("change", mostrarEstado);
+      window.addEventListener("hashchange", mostrarVista);
+      const params = new URLSearchParams(location.search);
+      if (params.get("estado")) estado.value = params.get("estado");
+      mostrarEstado();
+      mostrarVista();
+    </script>
+  </body>
+</html>

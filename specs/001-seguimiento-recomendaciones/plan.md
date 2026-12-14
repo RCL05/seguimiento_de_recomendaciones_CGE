@@ -130,6 +130,25 @@ expone casos de uso y puertos; ningún módulo importa repositorios ORM de otro 
 La forma exacta de registrar módulos en Django se resolverá sin mover las fronteras
 de dominio.
 
+```text
+frontend/src/
+├── features/<feature>/
+│   ├── pages/               # Pantallas, una por ruta
+│   └── components/          # Componentes propios de la feature
+├── components/              # Compartidos: AsyncState, DataTable, ui, errors
+├── services/                # Acceso a la API: un servicio por recurso y apiClient.ts
+├── models/                  # Tipos según el contrato OpenAPI
+├── routes.tsx               # Rutas y roles que pueden verlas
+└── styles.css               # Tokens del design system (docs/design.md)
+```
+
+**Decisión de estructura del frontend**: el cliente web (React, Vite) se organiza por
+features. Las páginas y componentes muestran datos y estados, los servicios traducen
+entre la interfaz y la API, y las reglas de negocio y la autorización efectiva
+permanecen en el backend. El token y la sesión vencida se manejan en
+`services/apiClient.ts`; no se agregan guards ni estado global mientras ninguna
+pantalla los necesite. Las reglas de interfaz están en `docs/design.md`.
+
 ## Fase 0: Investigación y Decisiones
 
 Las decisiones consolidadas se encuentran en [research.md](./research.md). En resumen:
