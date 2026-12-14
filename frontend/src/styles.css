@@ -17,7 +17,8 @@
 
   --text-primary: #13283d;
   --text-secondary: #4a6074;
-  --text-muted: #6b7f91;
+  /* Antes #6b7f91 (3.83:1 sobre surface-0): no cumplía AA. Ahora ≥ 4.79:1. */
+  --text-muted: #5c6f82;
   --text-on-brand: #ffffff;
 
   --danger-600: #b42323;
@@ -34,6 +35,26 @@
   --status-good: #0ca30c;
   --status-warning: #fab219;
   --status-critical: #d03b3b;
+
+  /* Tokens semánticos (design.md §4): los componentes usan estos nombres, no la paleta.
+     Cada par fondo/texto cumple contraste AA (≥ 4.5:1). */
+  --color-success-bg: var(--success-50);
+  --color-success-fg: var(--success-700);
+  --color-info-bg: var(--info-50);
+  --color-info-fg: var(--info-700);
+  --color-warning-bg: var(--warning-50);
+  --color-warning-fg: var(--warning-800);
+  --color-error-bg: var(--danger-50);
+  --color-error-fg: var(--danger-600);
+  --color-focus: var(--accent-600);
+
+  /* Espaciado en múltiplos de 4 px (base 15 px de fuente). */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -76,8 +97,11 @@ p { margin: 0; }
 
 a { color: var(--accent-700); }
 
+/* Foco visible con outline (no solo box-shadow): se mantiene en el modo de
+   alto contraste de Windows, donde las sombras se eliminan. */
 :focus-visible {
-  outline: none;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
   box-shadow: var(--focus);
 }
 
@@ -479,13 +503,14 @@ textarea { resize: vertical; }
   font-weight: 800;
 }
 
-.notice.info { background: var(--info-50); color: var(--info-700); }
+/* El símbolo acompaña al color: el estado nunca se comunica solo con color. */
+.notice.info { background: var(--color-info-bg); color: var(--color-info-fg); }
 .notice.info::before { content: "i"; }
-.notice.warning { background: var(--warning-50); color: var(--warning-800); }
+.notice.warning { background: var(--color-warning-bg); color: var(--color-warning-fg); }
 .notice.warning::before { content: "!"; }
-.notice.error { background: var(--danger-50); color: var(--danger-600); }
+.notice.error { background: var(--color-error-bg); color: var(--color-error-fg); }
 .notice.error::before { content: "×"; }
-.notice.success { background: var(--success-50); color: var(--success-700); }
+.notice.success { background: var(--color-success-bg); color: var(--color-success-fg); }
 .notice.success::before { content: "✓"; }
 
 .empty-state {
@@ -1028,6 +1053,123 @@ td.nowrap { white-space: nowrap; }
 
 .toast-close:hover { background: rgb(255 255 255 / 15%); border: 0; }
 
+/* ---------- Utilidades de accesibilidad ---------- */
+
+/* Oculta visualmente pero sigue disponible para lectores de pantalla. */
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* ---------- Estados de consulta (AsyncState) ---------- */
+
+.async-state {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.async-state.loading {
+  color: var(--text-secondary);
+  padding: var(--space-5) 0;
+}
+
+.async-state.error { align-items: flex-start; flex-direction: column; }
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+  border: 3px solid var(--border);
+  border-radius: 50%;
+  border-top-color: var(--accent-600);
+  display: inline-block;
+  height: 1.1rem;
+  width: 1.1rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Tabla responsiva (DataTable) ---------- */
+
+@media (max-width: 640px) {
+  .data-table { border: 0; overflow: visible; }
+
+  .data-table thead {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .data-table tbody,
+  .data-table tr,
+  .data-table td { display: block; }
+
+  .data-table tr {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .data-table tbody tr + tr td { border-top: 0; }
+  .data-table tbody tr:hover td { background: transparent; }
+
+  .data-table td {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    padding: var(--space-2) 0;
+  }
+
+  .data-table td + td { border-top: 1px solid var(--border); }
+
+  .data-table td::before {
+    color: var(--text-secondary);
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .data-table td.nowrap { white-space: normal; }
+}
+
+/* ---------- Consulta de recomendaciones ---------- */
+
+.pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+
+.detail-header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+/* Botones con área táctil mínima de 44 px en pantallas pequeñas (WCAG 2.5.5). */
+@media (max-width: 640px) {
+  .filters label { min-width: 100%; }
+  .pagination button,
+  .detail-header button { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .spinner { animation: none; }
 }

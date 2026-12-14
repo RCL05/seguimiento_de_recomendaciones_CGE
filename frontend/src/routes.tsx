@@ -8,6 +8,7 @@ import { DashboardKPIs } from "./features/dashboard/pages/DashboardKPIs";
 import { ExecutiveDashboardPage } from "./features/dashboard/pages/ExecutiveDashboardPage";
 import { ReviewEvidencePage } from "./features/evidencias/pages/ReviewEvidencePage";
 import { PlanAccionPage } from "./features/planes/pages/PlanAccionPage";
+import { ConsultaRecomendacionesPage } from "./features/recomendaciones/pages/ConsultaRecomendacionesPage";
 import { RegistroRecomendacionPage } from "./features/recomendaciones/pages/RegistroRecomendacionPage";
 
 export type AppRoute = {
@@ -27,6 +28,13 @@ export const routes: AppRoute[] = [
     page: (role) => (role === "RECTORADO" ? <ExecutiveDashboardPage /> : <DashboardKPIs />),
   },
   { path: "/recomendaciones", label: "Recomendaciones", roles: ["UAI"], page: () => <RegistroRecomendacionPage /> },
+  {
+    // GET /api/v1/recomendaciones: mismos roles que ListRecomendaciones.ALLOWED_ROLES.
+    path: "/recomendaciones/consulta",
+    label: "Consulta de recomendaciones",
+    roles: ["UAI", "EJECUTOR", "RECTORADO", "CGE_AUDITOR"],
+    page: (role) => <ConsultaRecomendacionesPage role={role} />,
+  },
   {
     path: "/evidencias/revisar",
     label: "Revisión de evidencias",
